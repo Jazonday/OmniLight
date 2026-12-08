@@ -1,0 +1,166 @@
+/*
+ * Programmes : liste et mode simplifié.
+ */
+
+/* ─── Liste des programmes ────────────────────────────────────────────────── */
+
+.program-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.program-row {
+  --light: 255 214 150;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.program-link {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.program-name {
+  font-weight: 500;
+  font-size: 1.15rem;
+  line-height: 1.25;
+}
+
+.program-summary,
+.program-status {
+  color: var(--switch-grey);
+  font-size: 0.95rem;
+}
+
+.program-row[data-state="running"] .program-status {
+  color: var(--chalk);
+}
+
+.program-row[data-state="running"] .program-status::before {
+  content: "";
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: rgb(var(--light));
+  vertical-align: 0.1em;
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: 0.3; }
+}
+
+.program-row[data-state="disabled"] .program-name {
+  color: var(--switch-grey);
+}
+
+/* À gauche, la pastille : allumée quand le programme est activé (comme l'ampoule d'une lampe). */
+.program-toggle,
+.program-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease, transform 120ms ease;
+}
+
+.program-toggle:active,
+.program-play:active {
+  transform: scale(0.94);
+}
+
+.program-toggle:focus-visible,
+.program-play:focus-visible {
+  outline-offset: 4px;
+}
+
+.program-toggle {
+  margin-left: 0.25rem;
+  border: 0;
+  background: var(--unlit);
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--switch-grey);
+}
+
+.program-toggle svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.program-toggle[aria-checked="true"] {
+  background: rgb(var(--light));
+  box-shadow: 0 0 0.9rem rgb(var(--light) / 0.45);
+  color: rgb(0 0 0 / 0.35);
+}
+
+/* À droite, un seul bouton rond : ▶ Tester (ou Lancer), ■ Arrêter pendant l'exécution. */
+.program-play {
+  border: 1px solid var(--line);
+  background: var(--plate);
+  color: var(--chalk);
+}
+
+.program-play:hover {
+  border-color: var(--switch-grey);
+}
+
+.program-play svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: currentColor;
+}
+
+.program-play-stop,
+.program-play[data-command="stop"] .program-play-start {
+  display: none;
+}
+
+.program-play[data-command="stop"] .program-play-stop {
+  display: block;
+}
+
+/* ─── Formulaire (mode simplifié) ─────────────────────────────────────────── */
+
+.form .segmented {
+  margin: 0;
+}
+
+/* Aperçu de la prochaine exécution */
+.preview {
+  margin: -0.5rem 0 1.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  color: var(--switch-grey);
+}
+
+.preview strong {
+  color: var(--chalk);
+  font-weight: 500;
+}
+
+.preview[data-tone="error"] {
+  border-color: var(--danger);
+  color: var(--danger);
+}

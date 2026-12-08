@@ -1,0 +1,103 @@
+/*
+ * Éditeur à blocs (Blockly) et ses bulles.
+ */
+
+/* ─── Bulles ──────────────────────────────────────────────────────────────── */
+
+/* Bulle de réglage dans l'éditeur à blocs (Blockly limite sa bulle à 300 px de haut) */
+.blocklyDropDownContent:has(> .look-popup) {
+  max-height: min(34rem, 75vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Bulle déplacée pour rester à l'écran : sa flèche ne pointe plus vers le champ. */
+.look-popup-moved .blocklyDropDownArrow {
+  display: none;
+}
+
+/* Liste des heures dans l'éditeur à blocs */
+.blocklyDropDownContent:has(> .time-popup) {
+  max-height: none;
+}
+
+.time-popup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  color: var(--chalk);
+  font-family: var(--font);
+  font-size: 1rem;
+}
+
+.time-popup .time-24[data-invalid="true"] .time-part {
+  border-color: var(--danger);
+}
+
+/* Blockly dessine déjà son propre indicateur de focus sur ses bulles. */
+.blocklyDropDownDiv:focus-visible,
+.blocklyWidgetDiv:focus-visible {
+  outline: none;
+}
+
+.look-popup {
+  width: min(20rem, calc(100vw - 2.5rem));
+  padding: 0.9rem;
+  border: 0;
+  color: var(--chalk);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── Éditeur à blocs ─────────────────────────────────────────────────────── */
+
+.view-blocks {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0;
+}
+
+.blocks-top {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.blocks-name {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.25rem;
+  font-weight: 500;
+}
+
+.blocks-message {
+  padding: 0.6rem var(--gutter);
+  background: var(--plate);
+  border-bottom: 1px solid var(--line);
+  color: var(--chalk);
+}
+
+.blocks-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+@media (max-width: 30rem) {
+  .back-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

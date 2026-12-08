@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" id="theme-color" content="#191c22">
+  <title>OmniLight</title>
+  <script src="/js/theme.js"></script>
+  <link rel="preload" href="/fonts/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/lamps.css">
+  <link rel="stylesheet" href="/css/music.css">
+  <link rel="stylesheet" href="/css/programs.css">
+  <link rel="stylesheet" href="/css/blocks.css">
+  <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+  <div class="banner" id="banner" role="status" hidden></div>
+
+  <!-- Réglages (roue crantée, en haut à droite) : langue et apparence -->
+  <div class="settings" id="settings">
+    <button class="settings-button" id="settings-button" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="Réglages" title="Réglages">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6a7.6 7.6 0 0 1 1.9 1.1l2.5-.9 1.7 2.9-2 1.7a7.7 7.7 0 0 1 0 2.2l2 1.7-1.7 2.9-2.5-.9a7.6 7.6 0 0 1-1.9 1.1l-.5 2.6h-3.4l-.5-2.6a7.6 7.6 0 0 1-1.9-1.1l-2.5.9-1.7-2.9 2-1.7a7.7 7.7 0 0 1 0-2.2l-2-1.7 1.7-2.9 2.5.9a7.6 7.6 0 0 1 1.9-1.1z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+    <div class="settings-panel" id="settings-panel" role="dialog" aria-labelledby="settings-title" hidden>
+      <p class="settings-title" id="settings-title">Réglages</p>
+      <span class="settings-label" id="lang-label">Langue</span>
+      <div class="segmented segmented-small" role="radiogroup" aria-labelledby="lang-label">
+        <label class="segment"><input type="radio" name="lang" value="fr"><span lang="fr">Français</span></label>
+        <label class="segment"><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+      </div>
+      <span class="settings-label" id="theme-label">Apparence</span>
+      <div class="segmented segmented-small" role="radiogroup" aria-labelledby="theme-label">
+        <label class="segment"><input type="radio" name="theme" value="auto"><span>Système</span></label>
+        <label class="segment"><input type="radio" name="theme" value="dark"><span>Sombre</span></label>
+        <label class="segment"><input type="radio" name="theme" value="light"><span>Clair</span></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des lampes -->
+  <main class="view view-list" id="view-list">
+    <header class="list-head">
+      <p class="brand" id="brand" role="img" aria-label="OmniLight">
+        <span class="brand-omni" aria-hidden="true">Omni</span>
+        <svg class="brand-bulb" viewBox="0 0 24 34" aria-hidden="true">
+          <path class="brand-glass" d="M12 1a10.5 10.5 0 0 0-6.3 18.9c1.2.9 1.9 2.2 1.9 3.6V24h8.8v-.5c0-1.4.7-2.7 1.9-3.6A10.5 10.5 0 0 0 12 1z"/>
+          <rect class="brand-base" x="7.6" y="25.2" width="8.8" height="2.2" rx="1.1"/>
+          <rect class="brand-base" x="7.6" y="28.4" width="8.8" height="2.2" rx="1.1"/>
+          <path class="brand-base" d="M9.6 31.6h4.8l-1 1.9h-2.8z"/>
+        </svg>
+        <span class="brand-light" aria-hidden="true">Light</span>
+      </p>
+      <h1 class="list-title">Lumières</h1>
+      <p class="list-summary" id="list-summary">Connexion au hub…</p>
+    </header>
+    <ul class="lamp-list" id="lamp-list" aria-label="Lampes"></ul>
+    <p class="empty" id="list-empty" hidden>Aucune lampe configurée. Ajoute tes ampoules dans config.json, puis relance le hub.</p>
+
+    <a class="nav-row" href="#/programmes">
+      <span class="nav-row-text">
+        <span class="nav-row-title">Programmes</span>
+        <span class="nav-row-summary" id="programs-link-summary">Aucun programme</span>
+      </span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+
+  </main>
+
+  <!-- Fiche d'une lampe -->
+  <main class="view view-detail" id="view-detail" hidden>
+    <div class="stage" id="stage">
+      <div class="detail-top">
+        <a class="back" href="#/">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          Lampes
+        </a>
+      </div>
+
+      <nav class="lamp-nav" aria-label="Changer de lampe">
+        <button class="nav-arrow" id="nav-prev" type="button" aria-label="Lampe précédente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <h1 class="detail-name" id="detail-name" aria-live="polite"></h1>
+        <button class="nav-arrow" id="nav-next" type="button" aria-label="Lampe suivante">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </nav>
+
+      <!-- L'ampoule sert d'interrupteur -->
+      <button class="bulb bulb-large" id="detail-power" type="button" role="switch" aria-checked="false">
+        <svg class="bulb-power" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7.1 6.6a7 7 0 1 0 9.8 0"/></svg>
+      </button>
+      <!-- Cololight : ses hexagones servent aussi d'interrupteur -->
+      <button class="cololight-figure" id="cololight-figure" type="button" role="switch" aria-checked="false" hidden>
+        <svg id="cololight-svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+      </button>
+      <button class="lamp-retry lamp-retry-large" id="detail-retry" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+      </button>
+      <p class="detail-status" id="detail-status"></p>
+      <p class="shape-hint" id="shape-hint" hidden>Indique la forme de ta Cololight pour la retrouver ici et dessiner dessus.</p>
+      <div class="shape-buttons" id="shape-buttons" hidden>
+        <button class="button button-quiet shape-edit" id="shape-edit" type="button">Définir la forme</button>
+      </div>
+    </div>
+
+    <form class="controls" id="controls" autocomplete="off">
+      <div class="segmented mode-switch" role="radiogroup" aria-label="Mode">
+        <label class="segment"><input type="radio" name="mode" value="white"><span>Blanc</span></label>
+        <label class="segment"><input type="radio" name="mode" value="colour"><span>Coloré</span></label>
+        <label class="segment" id="seg-effects" hidden><input type="radio" name="mode" value="effect"><span>Effets</span></label>
+        <label class="segment"><input type="radio" name="mode" value="music"><span>Musique</span></label>
+      </div>
+
+      <p class="mode-hint" id="mode-hint" hidden></p>
+
+      <div class="panel" id="panel-white" hidden>
+        <section class="favorites" aria-labelledby="favorites-white-title">
+          <div class="favorites-head">
+            <h2 class="favorites-title" id="favorites-white-title">Suggestions et favoris</h2>
+            <button class="favorites-edit" type="button" data-mode="white" aria-pressed="false" hidden>Modifier</button>
+          </div>
+          <ul class="favorites-list" id="favorites-white"></ul>
+        </section>
+
+        <div class="control" data-field="brightness">
+          <label class="control-label" for="white-brightness">Intensité</label>
+          <span class="control-value">
+            <input class="number" type="number" id="white-brightness-number" min="1" max="100" step="1" inputmode="numeric" aria-label="Intensité, valeur en pourcentage">
+            <span class="unit">%</span>
+          </span>
+          <input class="slider slider-brightness" type="range" id="white-brightness" min="1" max="100" step="1">
+        </div>
+
+        <div class="control" data-field="temperature">
+          <label class="control-label" for="white-temperature">Température</label>
+          <span class="control-value">
+            <input class="number" type="number" id="white-temperature-number" min="0" max="100" step="1" inputmode="numeric" aria-label="Température">
+            <span class="unit" id="temperature-unit"></span>
+          </span>
+          <input class="slider slider-temperature" type="range" id="white-temperature" min="0" max="100" step="1">
+          <span class="scale" aria-hidden="true"><span id="scale-low"></span><span id="scale-high"></span></span>
+        </div>
+      </div>
+
+      <div class="panel" id="panel-colour" hidden>
+        <section class="favorites" aria-labelledby="favorites-colour-title">
+          <div class="favorites-head">
+            <h2 class="favorites-title" id="favorites-colour-title">Suggestions et favoris</h2>
+            <button class="favorites-edit" type="button" data-mode="colour" aria-pressed="false" hidden>Modifier</button>
+          </div>
+          <ul class="favorites-list" id="favorites-colour"></ul>
+        </section>
+
+        <div class="control" data-field="v">
+          <label class="control-label" for="colour-v">Intensité</label>
+          <span class="control-value">
+            <input class="number" type="number" id="colour-v-number" min="1" max="100" step="1" inputmode="numeric" aria-label="Intensité, valeur en pourcentage">
+            <span class="unit">%</span>
+          </span>
+          <input class="slider slider-brightness" type="range" id="colour-v" min="1" max="100" step="1">
+        </div>
+
+        <div class="control" data-field="h">
+          <label class="control-label" for="colour-h">Teinte</label>
+          <span class="control-value">
+            <input class="number" type="number" id="colour-h-number" min="0" max="360" step="1" inputmode="numeric" aria-label="Teinte, en degrés">
+            <span class="unit">°</span>
+          </span>
+          <input class="slider slider-hue" type="range" id="colour-h" min="0" max="360" step="1">
+        </div>
+
+        <div class="control" data-field="s">
+          <label class="control-label" for="colour-s">Saturation</label>
+          <span class="control-value">
+            <input class="number" type="number" id="colour-s-number" min="0" max="100" step="1" inputmode="numeric" aria-label="Saturation, valeur en pourcentage">
+            <span class="unit">%</span>
+          </span>
+          <input class="slider slider-saturation" type="range" id="colour-s" min="0" max="100" step="1">
+        </div>
+      </div>
+
+      <!-- Effets de la Cololight : effets intégrés + « Mon dessin » (éditeur de dessin). -->
+      <div class="panel" id="panel-effects" hidden>
+        <div id="effects-body"></div>
+      </div>
+
+      <div class="panel" id="panel-music" hidden>
+        <p class="music-warning">La lumière varie vite avec la musique : elle peut gêner les personnes sensibles aux lumières clignotantes (épilepsie photosensible). L'app limite les éclats à 3 par seconde.</p>
+
+        <section class="music-block" aria-labelledby="ambiance-title">
+          <h2 class="favorites-title" id="ambiance-title">Ambiance</h2>
+          <div class="ambiances" id="ambiances" role="radiogroup" aria-labelledby="ambiance-title"></div>
+        </section>
+
+        <!-- Effets propres à la Cololight : des images entières (v0.7.1). -->
+        <section class="music-block" id="cololight-ambiances-block" aria-labelledby="cololight-ambiance-title" hidden>
+          <h2 class="favorites-title" id="cololight-ambiance-title">Effets de la Cololight</h2>
+          <p class="field-hint">Toute la lampe dessine la musique, LED par LED, 20 fois par seconde.</p>
+          <div class="ambiances" id="cololight-ambiances" role="radiogroup" aria-labelledby="cololight-ambiance-title"></div>
+        </section>
+
+        <section class="music-block" aria-labelledby="sound-title">
+          <h2 class="favorites-title" id="sound-title">Son</h2>
+          <p class="music-status" id="music-status" aria-live="polite"></p>
+          <div class="spectrum" id="music-spectrum" aria-hidden="true"></div>
+          <div class="music-capture" id="music-capture" hidden>
+            <button class="button" type="button" id="capture-toggle">Capter le son de ce PC</button>
+            <div class="field" id="capture-source-field" hidden>
+              <label class="field-label" for="capture-source">Source</label>
+              <select class="text-input" id="capture-source"></select>
+            </div>
+          </div>
+          <p class="field-hint" id="capture-hint" hidden></p>
+        </section>
+
+        <details class="music-tests" id="music-tests">
+          <summary>Essais</summary>
+
+          <section class="test-block" aria-labelledby="speed-title">
+            <h3 class="test-title" id="speed-title">Vitesse suivie par la lampe</h3>
+            <p class="field-hint">La lampe parcourt l'arc-en-ciel de plus en plus vite : 2, 4, 6, 8 puis 10 changements par seconde, 3 secondes chacun. Touche « Ça saccade » dès qu'elle ne suit plus en douceur.</p>
+            <p class="field-hint test-warning">Les couleurs changent vite : évite cet essai en présence d'une personne sensible aux lumières clignotantes.</p>
+            <div class="segmented segmented-small" role="radiogroup" aria-label="Méthode d'envoi à essayer">
+              <label class="segment"><input type="radio" name="test-method" value="colour" checked><span>Couleur · DP 24</span></label>
+              <label class="segment"><input type="radio" name="test-method" value="music"><span>Musique · DP 27</span></label>
+              <label class="segment"><input type="radio" name="test-method" value="realtime"><span>Temps réel · DP 28</span></label>
+            </div>
+            <div class="button-row">
+              <button class="button button-small" type="button" id="test-start">Lancer l'essai (15 s)</button>
+            </div>
+            <div class="test-live" id="test-live" hidden>
+              <p class="test-speed" aria-live="polite"><span class="test-speed-value" id="test-speed"></span> changements par seconde <span class="test-step" id="test-step"></span></p>
+              <div class="button-row">
+                <button class="button" type="button" id="test-stutter">Ça saccade</button>
+                <button class="button button-small button-quiet" type="button" id="test-stop">Arrêter</button>
+              </div>
+            </div>
+            <p class="test-result" id="test-outcome" aria-live="polite"></p>
+            <p class="field-hint" id="test-note"></p>
+          </section>
+
+          <section class="test-block" aria-labelledby="send-title">
+            <h3 class="test-title" id="send-title">Envoi utilisé pour la musique</h3>
+            <div class="inline-inputs">
+              <select class="text-input select-unit" id="music-method" aria-label="Méthode d'envoi">
+                <option value="colour">Couleur · DP 24</option>
+                <option value="music">Musique · DP 27</option>
+                <option value="realtime">Temps réel · DP 28</option>
+              </select>
+              <select class="text-input select-unit" id="music-rate" aria-label="Vitesse maximale"></select>
+            </div>
+            <p class="field-hint">À régler d'après l'essai ci-dessus, puis comparer les ambiances.</p>
+          </section>
+
+          <section class="test-block" aria-labelledby="background-title">
+            <h3 class="test-title" id="background-title">Firefox en arrière-plan</h3>
+            <p class="field-hint">Sur le PC qui capte : lance de la musique, touche « Commencer », puis passe sur ton jeu au moins une minute. En revenant ici, le résultat s'affiche.</p>
+            <div class="button-row">
+              <button class="button button-small" type="button" id="background-start">Commencer</button>
+            </div>
+            <p class="test-result" id="background-result" aria-live="polite"></p>
+          </section>
+
+          <section class="test-block" aria-labelledby="summary-title">
+            <h3 class="test-title" id="summary-title">Résumé des essais</h3>
+            <textarea class="text-input summary" id="music-summary" rows="9" readonly aria-labelledby="summary-title"></textarea>
+            <div class="button-row">
+              <button class="button button-small" type="button" id="summary-copy">Copier</button>
+            </div>
+          </section>
+        </details>
+      </div>
+    </form>
+  </main>
+
+  <!-- Programmes -->
+  <main class="view view-programs" id="view-programs" hidden>
+    <div class="page-top">
+      <a class="back" href="#/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Lampes
+      </a>
+    </div>
+    <header class="list-head list-head-compact">
+      <h1 class="list-title">Programmes</h1>
+      <p class="list-summary" id="programs-summary"></p>
+    </header>
+    <ul class="program-list" id="program-list" aria-label="Programmes"></ul>
+    <p class="empty" id="programs-empty" hidden>Aucun programme. Crée un minuteur ou une alarme en quelques réglages, ou assemble des blocs pour aller plus loin.</p>
+    <div class="button-row">
+      <a class="button" href="#/programmes/simple/nouveau">Nouveau programme simple</a>
+      <a class="button button-quiet" href="#/programmes/blocs/nouveau">Nouveau programme à blocs</a>
+    </div>
+  </main>
+
+  <!-- Programme simple -->
+  <main class="view view-form" id="view-simple" hidden>
+    <div class="page-top">
+      <a class="back" href="#/programmes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        Programmes
+      </a>
+    </div>
+    <h1 class="page-title" id="simple-title">Nouveau programme</h1>
+
+    <form class="form" id="simple-form" autocomplete="off" novalidate>
+      <div class="field">
+        <label class="field-label" for="simple-name">Nom</label>
+        <input class="text-input" id="simple-name" maxlength="60" placeholder="Nommé automatiquement si vide">
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="simple-kind-label">Quand</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="simple-kind-label">
+          <label class="segment"><input type="radio" name="simple-kind" value="timer"><span>Minuteur</span></label>
+          <label class="segment"><input type="radio" name="simple-kind" value="alarm"><span>Alarme</span></label>
+          <label class="segment"><input type="radio" name="simple-kind" value="sun"><span>Soleil</span></label>
+        </div>
+      </div>
+
+      <div class="kind-panel" data-kind="timer">
+        <div class="field">
+          <span class="field-label" id="timer-label">Dans</span>
+          <div class="inline-inputs" role="group" aria-labelledby="timer-label">
+            <input class="number" type="number" id="timer-hours" min="0" max="167" step="1" inputmode="numeric" aria-label="Heures"><span class="unit-word">h</span>
+            <input class="number" type="number" id="timer-minutes" min="0" max="59" step="1" inputmode="numeric" aria-label="Minutes"><span class="unit-word">min</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kind-panel" data-kind="alarm">
+        <div class="field">
+          <span class="field-label" id="alarm-time-label">À</span>
+          <div class="time-24" role="group" aria-labelledby="alarm-time-label">
+            <input class="number time-part" id="alarm-hour" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Heures (0 à 23)" placeholder="hh">
+            <span class="time-sep" aria-hidden="true">:</span>
+            <input class="number time-part" id="alarm-minute" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Minutes" placeholder="mm">
+            <button class="icon-button time-pick" type="button" id="alarm-time-pick" aria-label="Choisir l'heure dans la liste" aria-expanded="false" aria-controls="alarm-time-list">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            </button>
+            <div class="time-popover" id="alarm-time-list" hidden></div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="alarm-days-label">Répéter</span>
+          <div class="repeat" id="alarm-repeat" role="group" aria-labelledby="alarm-days-label"></div>
+        </div>
+        <div class="field" id="alarm-date-field">
+          <span class="field-label" id="alarm-date-label">Le</span>
+          <div class="date-field" id="alarm-date" role="group" aria-labelledby="alarm-date-label"></div>
+          <p class="field-hint">Sans date, l'alarme sonne à la prochaine occurrence de l'heure choisie.</p>
+        </div>
+      </div>
+
+      <div class="kind-panel" data-kind="sun">
+        <div class="field">
+          <span class="field-label" id="sun-event-label">Au</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="sun-event-label">
+            <label class="segment"><input type="radio" name="sun-event" value="sunrise"><span>Lever du soleil</span></label>
+            <label class="segment"><input type="radio" name="sun-event" value="sunset"><span>Coucher du soleil</span></label>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="sun-offset-label">Décalage</span>
+          <div class="inline-inputs" role="group" aria-labelledby="sun-offset-label">
+            <input class="number" type="number" id="sun-offset" min="0" max="180" step="1" inputmode="numeric" aria-label="Minutes de décalage"><span class="unit-word">min</span>
+            <div class="segmented segmented-small" role="radiogroup" aria-label="Avant ou après">
+              <label class="segment"><input type="radio" name="sun-direction" value="-1"><span>avant</span></label>
+              <label class="segment"><input type="radio" name="sun-direction" value="1"><span>après</span></label>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label" id="sun-days-label">Répéter</span>
+          <div class="repeat" id="sun-repeat" role="group" aria-labelledby="sun-days-label"></div>
+        </div>
+        <div class="field" id="sun-date-field">
+          <span class="field-label" id="sun-date-label">Le</span>
+          <div class="date-field" id="sun-date" role="group" aria-labelledby="sun-date-label"></div>
+          <p class="field-hint">Sans jour ni date, le programme s'exécute une fois, à la prochaine occurrence.</p>
+        </div>
+      </div>
+
+      <p class="preview" id="simple-preview" aria-live="polite" hidden></p>
+
+      <div class="field">
+        <span class="field-label" id="simple-action-label">Action</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="simple-action-label">
+          <label class="segment"><input type="radio" name="simple-action" value="on"><span>Allumer</span></label>
+          <label class="segment"><input type="radio" name="simple-action" value="off"><span>Éteindre</span></label>
+          <label class="segment"><input type="radio" name="simple-action" value="look"><span>Mode / couleur</span></label>
+        </div>
+      </div>
+
+      <div class="field" id="simple-look-field">
+        <span class="field-label">Réglage à appliquer</span>
+        <div id="simple-look"></div>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="simple-lamps-label">Lampes</span>
+        <div class="chips" id="simple-lamps" role="group" aria-labelledby="simple-lamps-label"></div>
+      </div>
+
+      <div class="field" id="simple-fade-field">
+        <label class="field-label" for="simple-fade">Fondu</label>
+        <select class="text-input" id="simple-fade">
+          <option value="0">Aucun</option>
+          <option value="10">10 secondes</option>
+          <option value="30">30 secondes</option>
+          <option value="60">1 minute</option>
+          <option value="300">5 minutes</option>
+          <option value="900">15 minutes</option>
+          <option value="1800">30 minutes</option>
+          <option value="custom">Personnalisé…</option>
+        </select>
+        <div class="inline-inputs" id="simple-fade-custom" hidden>
+          <input class="number" type="number" id="simple-fade-value" min="1" max="21600" step="1" inputmode="numeric" aria-label="Durée du fondu">
+          <select class="text-input select-unit" id="simple-fade-unit" aria-label="Unité de la durée du fondu">
+            <option value="1">secondes</option>
+            <option value="60">minutes</option>
+            <option value="3600">heures</option>
+          </select>
+        </div>
+        <p class="field-hint" id="simple-fade-hint" hidden>Jusqu'à 6 heures.</p>
+      </div>
+
+      <p class="form-error" id="simple-error" role="alert" hidden></p>
+
+      <div class="button-row">
+        <button class="button" type="submit">Enregistrer</button>
+        <button class="button button-danger" type="button" id="simple-delete" hidden>Supprimer</button>
+      </div>
+    </form>
+  </main>
+
+  <!-- Programme à blocs -->
+  <main class="view view-blocks" id="view-blocks" hidden>
+    <div class="blocks-top">
+      <a class="back" href="#/programmes" id="blocks-back">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        <span class="back-label">Programmes</span>
+      </a>
+      <input class="text-input blocks-name" id="blocks-name" maxlength="60" aria-label="Nom du programme" placeholder="Nom du programme">
+      <button class="button button-danger button-small" type="button" id="blocks-delete" hidden>Supprimer</button>
+      <button class="button button-small button-quiet" type="button" id="blocks-test" aria-pressed="false" title="Lance les blocs tout de suite, sans enregistrer">Tester</button>
+      <button class="button button-small" type="button" id="blocks-save">Enregistrer</button>
+    </div>
+    <div class="blocks-message" id="blocks-message" role="alert" hidden></div>
+    <div class="blocks-area" id="blocks-area"></div>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="assertive"></div>
+
+  <template id="program-row-template">
+    <li class="program-row">
+      <button class="program-toggle" type="button" role="switch" aria-checked="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M12 9v4l2.5 1.5M10 3h4"/></svg>
+      </button>
+      <a class="program-link">
+        <span class="program-name"></span>
+        <span class="program-summary"></span>
+        <span class="program-status"></span>
+      </a>
+      <button class="program-play" type="button" data-command="test">
+        <svg class="program-play-start" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+        <svg class="program-play-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <!-- Éditeur de forme de la Cololight (plein écran) -->
+  <div class="editor" id="shape-editor" hidden>
+    <div class="editor-sheet" role="dialog" aria-modal="true" aria-labelledby="shape-editor-title">
+      <header class="editor-head">
+        <h2 id="shape-editor-title">Forme de la Cololight</h2>
+        <button class="editor-close" id="shape-cancel" type="button" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        </button>
+      </header>
+      <p class="editor-step" id="shape-step-text"></p>
+      <div class="editor-canvas">
+        <svg id="shape-svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="shape-tools" id="shape-tools"></div>
+      <footer class="editor-actions" id="shape-actions"></footer>
+    </div>
+  </div>
+
+  <!-- Repérage des LED de la Cololight : la lampe allume une LED, on la touche à l'écran -->
+  <div class="editor" id="led-editor" hidden>
+    <div class="editor-sheet" role="dialog" aria-modal="true" aria-labelledby="led-editor-title">
+      <header class="editor-head">
+        <h2 id="led-editor-title">Repérer les LED</h2>
+        <button class="editor-close" id="led-cancel" type="button" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        </button>
+      </header>
+      <p class="editor-step" id="led-step-text"></p>
+      <div class="editor-canvas">
+        <svg id="led-svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <footer class="editor-actions" id="led-actions"></footer>
+    </div>
+  </div>
+
+  <!-- Éditeur de dessin de la Cololight (couleurs LED par LED) -->
+  <div class="editor" id="drawing-editor" hidden>
+    <div class="editor-sheet" role="dialog" aria-modal="true" aria-labelledby="drawing-editor-title">
+      <header class="editor-head">
+        <h2 id="drawing-editor-title" class="sr-only">Création</h2>
+        <input class="drawing-name" id="drawing-name" type="text" maxlength="40" autocomplete="off" aria-label="Nom de la création" placeholder="Nom de la création">
+        <button class="editor-close" id="drawing-cancel" type="button" aria-label="Fermer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+        </button>
+      </header>
+      <div class="editor-canvas">
+        <svg id="drawing-svg" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="film" id="drawing-film"></div>
+      <div class="drawing-tools" id="drawing-tools"></div>
+      <p class="editor-step drawing-warn" id="drawing-warn" hidden></p>
+      <footer class="editor-actions" id="drawing-actions"></footer>
+    </div>
+  </div>
+
+  <template id="lamp-row-template">
+    <li class="lamp-row">
+      <button class="bulb lamp-power" type="button" role="switch" aria-checked="false">
+        <svg class="bulb-power" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8M7.1 6.6a7 7 0 1 0 9.8 0"/></svg>
+      </button>
+      <!-- Hors ligne : à la place de l'ampoule, la flèche des essais de reconnexion -->
+      <button class="lamp-retry" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>
+      </button>
+      <a class="lamp-link">
+        <span class="lamp-text">
+          <span class="lamp-name"></span>
+          <span class="lamp-status"></span>
+        </span>
+      </a>
+    </li>
+  </template>
+
+  <template id="favorite-template">
+    <li class="favorite-item">
+      <button class="favorite" type="button">
+        <span class="favorite-swatch" aria-hidden="true"></span>
+        <span class="favorite-caption" aria-hidden="true"></span>
+      </button>
+    </li>
+  </template>
+
+  <template id="favorite-add-template">
+    <li>
+      <button class="favorite favorite-add" type="button" aria-label="Ajouter les réglages actuels aux favoris">
+        <span class="favorite-swatch" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>
+        </span>
+        <span class="favorite-caption" aria-hidden="true">Ajouter</span>
+      </button>
+    </li>
+  </template>
+</body>
+</html>

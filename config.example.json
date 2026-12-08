@@ -1,0 +1,26 @@
+{
+  "timezone": "Europe/Paris",
+  "location": { "latitude": 43.1203, "longitude": 5.9325 },
+  "hosts": [],
+  "devices": [
+    {
+      "name": "Plafonnier",
+      "id": "bf0000000000000000abcd",
+      "key": "COLLE_ICI_LA_CLE_LOCALE",
+      "ip": "192.168.1.50",
+      "kelvin": { "min": 2700, "max": 6500 }
+    },
+    {
+      "name": "Lampe",
+      "id": "bf0000000000000000efgh",
+      "key": "COLLE_ICI_LA_CLE_LOCALE",
+      "ip": "192.168.1.51",
+      "kelvin": { "min": 2700, "max": 6500 }
+    },
+    {
+      "name": "Cololight",
+      "type": "cololight",
+      "ip": "192.168.1.52"
+    }
+  ]
+}

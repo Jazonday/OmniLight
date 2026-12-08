@@ -1,0 +1,267 @@
+/*
+ * OmniLight — la seule couleur de l'interface vient des lampes.
+ * Fond : une pièce dans la pénombre. Interrupteurs : des basculeurs muraux.
+ * Typo : Barlow (inspirée de la signalétique, comme les étiquettes d'un tableau électrique).
+ *
+ * Base : polices, thèmes, icônes, vues, pages secondaires, messages.
+ * Ordre de chargement (index.html) : base, components, lamps, music, programs, blocks.
+ */
+
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow";
+  src: url("/fonts/barlow-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Semi Condensed";
+  src: url("/fonts/barlow-semi-condensed-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* ─── Thèmes ──────────────────────────────────────────────────────────────── */
+
+/* Sombre (par défaut) */
+:root {
+  --room: #191c22;        /* pénombre */
+  --plate: #252931;       /* plaque d'interrupteur */
+  --plate-pressed: #1d2027;
+  --chalk: #ece9e3;       /* texte */
+  --switch-grey: #8b919c; /* texte secondaire */
+  --line: #333844;        /* séparateurs */
+  --unlit: #2d313a;       /* ampoule éteinte */
+  --rocker-raised: #30353f;
+  --rocker-pressed: #17191e;
+  --danger: #ee7d6a;
+  --glow-strength: 1;
+
+  --font: "Barlow", system-ui, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Barlow", system-ui, sans-serif;
+  --gutter: max(16px, env(safe-area-inset-left));
+  --column: 34rem;
+
+  color-scheme: dark;
+}
+
+/* Clair : choisi dans l'app, ou réglage du système quand l'app est sur « Auto » */
+:root[data-theme="light"] {
+  --room: #d5d8dd;
+  --plate: #eef0f2;
+  --plate-pressed: #dfe2e6;
+  --chalk: #1c2027;
+  --switch-grey: #59606b;
+  --line: #bcc1c8;
+  --unlit: #c4c8ce;
+  --rocker-raised: #fbfbfc;
+  --rocker-pressed: #c9cdd3;
+  --danger: #b5412d;
+  --glow-strength: 0.75;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --room: #d5d8dd;
+    --plate: #eef0f2;
+    --plate-pressed: #dfe2e6;
+    --chalk: #1c2027;
+    --switch-grey: #59606b;
+    --line: #bcc1c8;
+    --unlit: #c4c8ce;
+    --rocker-raised: #fbfbfc;
+    --rocker-pressed: #c9cdd3;
+    --danger: #b5412d;
+    --glow-strength: 0.75;
+    color-scheme: light;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--room);
+  color: var(--chalk);
+  font-family: var(--font);
+  font-size: 1rem;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--chalk);
+  outline-offset: 3px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* Icônes de l'app (les dessins de Blockly ne sont pas concernés). */
+:where(svg:not(.blocks-area svg)) {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ─── Vues ────────────────────────────────────────────────────────────────── */
+
+.view {
+  max-width: var(--column);
+  margin: 0 auto;
+  padding: 0 var(--gutter) 6rem;
+}
+
+/* ─── Titre de page (lampes, programmes) ─────────────────────────────────── */
+
+.list-head {
+  padding: 3rem 0 1.5rem;
+}
+
+.list-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.list-summary {
+  margin: 0.5rem 0 0;
+  color: var(--switch-grey);
+}
+
+/* ─── Pages secondaires ───────────────────────────────────────────────────── */
+
+.page-top {
+  display: flex;
+  align-items: center;
+  padding: 1rem 0 0;
+}
+
+.list-head-compact {
+  padding: 1rem 0 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .list-head {
+    padding-top: 4.5rem;
+  }
+}
+
+.page-title {
+  margin: 1rem 0 2rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2.25rem;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+/* ─── Messages ────────────────────────────────────────────────────────────── */
+
+.banner {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 0.75rem var(--gutter);
+  background: var(--plate);
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+}
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  gap: 0.5rem;
+  width: min(calc(100% - 2 * var(--gutter)), var(--column));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--plate);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.3);
+}
+
+/* Message avec un bouton (« Annuler ») : le bouton reste cliquable malgré la zone inerte. */
+.toast-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+.toast-button {
+  flex: none;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--chalk);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.toast-button:hover {
+  background: var(--plate-pressed);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

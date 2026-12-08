@@ -1,0 +1,987 @@
+/*
+ * Éléments réutilisés sur plusieurs écrans : interrupteurs, sélecteurs, réglages,
+ * favoris, curseurs, boutons, champs de formulaire, heure, date, « Répéter »,
+ * éditeur de réglages, pastilles.
+ */
+
+/* ─── Basculeur (interrupteur) ────────────────────────────────────────────── */
+
+.rocker {
+  position: relative;
+  flex: none;
+  width: 3.75rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  /* éteint : moitié gauche enfoncée */
+  background:
+    linear-gradient(to right, var(--rocker-pressed) 0 50%, var(--rocker-raised) 50% 100%);
+  box-shadow: inset 3px 0 5px rgb(0 0 0 / 0.3);
+  cursor: pointer;
+}
+
+.rocker::after {
+  /* arête centrale du basculeur */
+  content: "";
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: 50%;
+  width: 1px;
+  background: var(--line);
+}
+
+/* allumé : moitié droite enfoncée, voyant allumé de la couleur de la lampe */
+.rocker[aria-checked="true"] {
+  background:
+    linear-gradient(to right, var(--rocker-raised) 0 50%, var(--rocker-pressed) 50% 100%);
+  box-shadow: inset -3px 0 5px rgb(0 0 0 / 0.3);
+}
+
+.rocker-led {
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  border-radius: 50%;
+  background: var(--line);
+  transition: background 200ms ease, box-shadow 200ms ease;
+}
+
+.rocker[aria-checked="true"] .rocker-led {
+  background: rgb(var(--light));
+  box-shadow: 0 0 0.5rem rgb(var(--light) / 0.8);
+}
+
+.rocker:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ─── Sélecteur segmenté (mode, apparence) ────────────────────────────────── */
+
+.segmented {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--plate-pressed);
+}
+
+.segment {
+  position: relative;
+  cursor: pointer;
+}
+
+.segment input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segment span {
+  display: block;
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.55rem;
+  text-align: center;
+  font-weight: 500;
+  color: var(--switch-grey);
+}
+
+.segment input:checked + span {
+  background: var(--plate);
+  color: var(--chalk);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.segment input:focus-visible + span {
+  outline: 2px solid var(--chalk);
+  outline-offset: 2px;
+}
+
+.segment input:disabled,
+.segment input:disabled + span {
+  cursor: not-allowed;
+}
+
+.segmented-small .segment span {
+  padding: 0.4rem 0.9rem;
+  font-size: 0.95rem;
+}
+
+/* ─── Réglages : libellé, valeur, unité ───────────────────────────────────── */
+
+.control {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: 0.6rem;
+  margin-bottom: 2rem;
+}
+
+.control-label {
+  font-weight: 500;
+}
+
+.control-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+}
+
+.number {
+  width: 4.75rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: var(--plate);
+  color: var(--chalk);
+  font: inherit;
+  font-weight: 500;
+  text-align: right;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.number::-webkit-outer-spin-button,
+.number::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.number:focus-visible {
+  outline-offset: 1px;
+}
+
+.unit {
+  width: 1rem;
+  color: var(--switch-grey);
+}
+
+.scale {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.25rem;
+  color: var(--switch-grey);
+  font-size: 0.875rem;
+}
+
+/* ─── Favoris ─────────────────────────────────────────────────────────────── */
+
+.favorites {
+  margin-bottom: 2rem;
+}
+
+.favorites-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  min-height: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.favorites-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.favorites-edit {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--switch-grey);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.favorites-edit:hover,
+.favorites-edit[aria-pressed="true"] {
+  color: var(--chalk);
+}
+
+.favorites-list {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0.35rem var(--gutter) 0.5rem;
+  list-style: none;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.favorite {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  width: 3.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.favorite-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: rgb(var(--swatch, 160 160 160) / var(--swatch-alpha, 1));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.2);
+}
+
+.favorite-caption {
+  color: var(--switch-grey);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.favorite[aria-current="true"] .favorite-swatch {
+  box-shadow: 0 0 0 2px var(--room), 0 0 0 4px var(--chalk);
+}
+
+.favorite[aria-current="true"] .favorite-caption {
+  color: var(--chalk);
+}
+
+.favorite-add .favorite-swatch {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--switch-grey);
+}
+
+.favorite-add:hover .favorite-swatch {
+  color: var(--chalk);
+  box-shadow: inset 0 0 0 1px var(--switch-grey);
+}
+
+.favorite:disabled {
+  cursor: not-allowed;
+}
+
+/* ─── Curseurs ────────────────────────────────────────────────────────────── */
+
+.slider {
+  --track: var(--line);
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 2.25rem;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+.slider::-moz-range-track {
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--track);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin-top: -0.425rem;
+  border: 3px solid var(--room);
+  border-radius: 50%;
+  background: var(--chalk);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.slider::-moz-range-thumb {
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 3px solid var(--room);
+  border-radius: 50%;
+  background: var(--chalk);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.slider:focus-visible {
+  outline: none;
+}
+
+.slider:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--chalk);
+}
+
+.slider:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--chalk);
+}
+
+.slider:disabled {
+  cursor: not-allowed;
+}
+
+.slider-brightness {
+  --track: linear-gradient(to right, rgb(var(--light-base) / 0.12), rgb(var(--light-base)));
+}
+
+.slider-temperature {
+  --track: var(--temperature-track, linear-gradient(to right, #ffa957, #fff4e5, #c9dcff));
+}
+
+.slider-hue {
+  --track: linear-gradient(
+    to right,
+    hsl(0 100% 50%), hsl(60 100% 50%), hsl(120 100% 50%), hsl(180 100% 50%),
+    hsl(240 100% 50%), hsl(300 100% 50%), hsl(360 100% 50%)
+  );
+}
+
+.slider-saturation {
+  --track: linear-gradient(to right, #ffffff, var(--hue-color, hsl(0 100% 50%)));
+}
+
+/* ─── Boutons ─────────────────────────────────────────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid var(--chalk);
+  border-radius: 0.6rem;
+  background: var(--chalk);
+  color: var(--room);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button-quiet {
+  background: transparent;
+  color: var(--chalk);
+  border-color: var(--line);
+}
+
+.button-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--line);
+}
+
+.button-small {
+  min-height: 2.25rem;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.95rem;
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.chip-button {
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--plate);
+  font-weight: 500;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.chip-button:hover {
+  border-color: var(--switch-grey);
+}
+
+/* ─── Champs de formulaire ────────────────────────────────────────────────── */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+
+.field-label {
+  font-weight: 500;
+}
+
+.field-hint {
+  margin: 0;
+  color: var(--switch-grey);
+  font-size: 0.9rem;
+}
+
+.text-input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--plate);
+  color: var(--chalk);
+  font: inherit;
+}
+
+/* Heure sur 24 h : deux cases HH : MM, quel que soit le réglage régional du navigateur. */
+.time-24 {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.time-pick {
+  margin-left: 0.25rem;
+}
+
+/* Liste des heures : sous les cases (mode simplifié) ou dans une bulle (blocs). */
+.time-popover {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 20;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--room);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.35);
+}
+
+.time-list {
+  display: flex;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.time-column {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 14rem;
+  padding: 0 0.15rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.time-list-sep {
+  align-self: center;
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+.time-option {
+  min-width: 3.25rem;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 0.45rem;
+  background: none;
+  color: var(--chalk);
+  font-size: 1.05rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.time-option:hover {
+  background: var(--plate);
+}
+
+.time-option[aria-selected="true"] {
+  background: var(--chalk);
+  color: var(--room);
+}
+
+.date-native-floating {
+  position: fixed;
+  bottom: auto;
+}
+
+/* « Répéter » : cycle de 1 à 4 semaines */
+.repeat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.repeat-cycle {
+  align-self: flex-start;
+}
+
+.repeat-weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.repeat-week {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.repeat-label {
+  color: var(--switch-grey);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.repeat-current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.time-part {
+  width: 3.5rem;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.time-sep {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+
+/* Date au format jj/mm/aaaa */
+.date-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.date-part {
+  width: 3rem;
+  text-align: center;
+}
+
+.date-year {
+  width: 4.25rem;
+}
+
+.date-pick {
+  position: relative;
+  display: inline-flex;
+  margin-left: 0.25rem;
+}
+
+.date-native {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--plate);
+  color: var(--chalk);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  border-color: var(--switch-grey);
+}
+
+.date-field .chip-button {
+  margin-left: 0.25rem;
+}
+
+.select-unit {
+  width: auto;
+}
+
+/* Éditeur de réglages (mode simplifié et blocs) */
+.look-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}
+
+.look-editor .segmented {
+  margin: 0;
+}
+
+.look-editor .control {
+  margin-bottom: 1.25rem;
+}
+
+.look-editor .look-panel > .control:last-child {
+  margin-bottom: 0;
+}
+
+.look-favorites {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.look-label {
+  color: var(--switch-grey);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.look-favorites-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.look-favorites-list .favorite-swatch {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.look-favorites-list .favorite {
+  width: 3rem;
+}
+
+.look-ambiances {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.inline-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.unit-word {
+  color: var(--switch-grey);
+  margin-right: 0.5rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--switch-grey);
+  font-weight: 500;
+}
+
+.chip-day span {
+  padding: 0;
+}
+
+.chip input:checked + span {
+  border-color: var(--chalk);
+  background: var(--plate);
+  color: var(--chalk);
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid var(--chalk);
+  outline-offset: 2px;
+}
+
+.chip input:disabled + span {
+  opacity: 0.4;
+}
+
+.form-error {
+  margin: 0 0 1rem;
+  color: var(--danger);
+  font-weight: 500;
+}
+
+/* ─── Palette des éditeurs (suggestions + favoris) ──────────────────────────
+   Suggestion : un + paraît au survol. Favori : une étoile discrète, remplacée par
+   le + au survol. Sans survol (écran tactile) : + et étoile restent visibles,
+   très discrets. */
+
+.palette-rows {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.palette-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.palette-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.palette-dot {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25);
+}
+
+.palette-plus,
+.palette-star {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.7);
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+.palette-plus {
+  font-size: 1.35rem;
+  font-weight: 500;
+  opacity: 0;
+}
+
+.palette-star {
+  font-size: 0.95rem;
+  opacity: 0.4;
+}
+
+.palette-pick:not(:disabled):hover .palette-plus,
+.palette-pick:focus-visible .palette-plus {
+  opacity: 0.6;
+}
+
+.palette-pick:not(:disabled):hover .palette-star,
+.palette-pick:focus-visible .palette-star {
+  opacity: 0;
+}
+
+.palette-pick:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.palette-pick[aria-pressed="true"]:disabled {
+  opacity: 1;
+}
+
+.palette-pick[aria-pressed="true"] .palette-dot {
+  box-shadow: 0 0 0 2px var(--plate), 0 0 0 3px var(--chalk);
+}
+
+@media (hover: none) {
+  .palette-pick:not(.is-favorite):not(:disabled) .palette-plus {
+    opacity: 0.35;
+  }
+}
+
+/* Étoile discrète au milieu des favoris (fiche et programmes). */
+.favorite-star {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 1.05rem;
+  line-height: 1;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.6);
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+/* Fiche lampe : au survol d'un favori, une petite croix paraît dans le coin supérieur droit de
+   la pastille pour le supprimer — le milieu reste libre pour choisir le favori. En « Modifier »
+   (utile sans survol, sur téléphone), la croix reste affichée. */
+.favorite-item {
+  position: relative;
+}
+
+.favorite-delete {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.05rem;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  padding: 0.22rem;
+  border: 2px solid var(--room);
+  border-radius: 50%;
+  background: var(--chalk);
+  color: var(--room);
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.favorite-delete svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.favorite-item:hover .favorite-delete,
+.favorite-delete:focus-visible,
+.favorites-list[data-editing="true"] .favorite-delete {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+/* ─── Réglages (roue crantée en haut à droite) ────────────────────────────── */
+
+/*
+ * Ancre de la largeur d'une page, juste sous la bannière : la roue reste en haut à droite de
+ * la colonne et défile avec la page. Sous les fenêtres (éditeurs, questions), qui la couvrent ;
+ * settings.js la cache aussi dans l'éditeur à blocs et quand une fenêtre est ouverte.
+ */
+.settings {
+  position: relative;
+  z-index: 15;
+  max-width: var(--column);
+  height: 0;
+  margin: 0 auto;
+}
+
+.settings[hidden] {
+  display: none;
+}
+
+.settings-button {
+  position: absolute;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: var(--gutter);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--switch-grey);
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease, transform 300ms ease;
+}
+
+.settings-button:hover,
+.settings-button[aria-expanded="true"] {
+  color: var(--chalk);
+  border-color: var(--line);
+}
+
+.settings-button[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
+.settings-button svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  transition: transform 300ms ease;
+}
+
+.settings-panel {
+  position: absolute;
+  top: calc(max(0.75rem, env(safe-area-inset-top)) + 3rem);
+  right: var(--gutter);
+  display: grid;
+  gap: 0.5rem;
+  width: min(20rem, calc(100vw - 2 * var(--gutter)));
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: var(--plate);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.35);
+}
+
+.settings-panel[hidden] {
+  display: none;
+}
+
+.settings-title {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.2rem;
+}
+
+.settings-label {
+  margin-top: 0.35rem;
+  color: var(--switch-grey);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-button svg {
+    transition: none;
+  }
+}

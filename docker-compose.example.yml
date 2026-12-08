@@ -1,0 +1,35 @@
+# Exemple pour lancer OmniLight derrière Traefik + Authentik.
+# Copie ce fichier en docker-compose.yml et adapte le nom de domaine et le réseau de Traefik.
+services:
+  omnilight:
+    build: .
+    container_name: omnilight
+    restart: unless-stopped
+    volumes:
+      - ./config.json:/app/config.json:ro
+      - ./data:/app/data
+    networks:
+      - traefik
+    labels:
+      - traefik.enable=true
+
+      # Callback Authentik (doit passer avant la route principale)
+      - traefik.http.routers.omnilight-outpost.rule=Host(`omnilight.example.com`) && PathPrefix(`/outpost.goauthentik.io`)
+      - traefik.http.routers.omnilight-outpost.entrypoints=websecure
+      - traefik.http.routers.omnilight-outpost.tls.certresolver=letsencrypt
+      - traefik.http.routers.omnilight-outpost.priority=100
+      - traefik.http.routers.omnilight-outpost.service=authentik-svc@file
+
+      # Application
+      - traefik.http.routers.omnilight.rule=Host(`omnilight.example.com`)
+      - traefik.http.routers.omnilight.entrypoints=websecure
+      - traefik.http.routers.omnilight.tls.certresolver=letsencrypt
+      - traefik.http.routers.omnilight.middlewares=authentik@file
+      - traefik.http.routers.omnilight.priority=1
+      - traefik.http.routers.omnilight.service=omnilight
+      - traefik.http.services.omnilight.loadbalancer.server.port=3000
+
+networks:
+  traefik:
+    external: true
+    name: traefik   # nom du réseau Docker de Traefik (docker network ls)

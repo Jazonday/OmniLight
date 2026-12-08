@@ -1,0 +1,26 @@
+{
+  "name": "omnilight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OmniLight : hub local et interface web pour piloter des lampes connectées de plusieurs marques",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Jazonday/OmniLight.git"
+  },
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --demo",
+    "test": "node --test tests/hub/*.test.js",
+    "test:ui": "node tests/ui/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "tuyapi": "^7.7.1",
+    "ws": "^8.22.1"
+  },
+  "type": "module"
+}

@@ -1,0 +1,8 @@
+.git
+node_modules
+data
+config.json
+tests
+*.log
+*.log.raw
+docker-compose.yml

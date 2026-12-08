@@ -1,0 +1,1315 @@
+/*
+ * Liste des lampes et fiche d'une lampe.
+ */
+
+/* ─── Logo ────────────────────────────────────────────────────────────────── */
+/* L'ampoule du logo prend la couleur des lampes allumées (moyenne), et s'éteint avec elles. */
+
+.brand {
+  display: flex;
+  align-items: flex-end;
+  margin: 0 0 1.5rem;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--chalk);
+}
+
+.brand-light {
+  font-family: var(--font);
+  font-weight: 400;
+}
+
+.brand-bulb {
+  flex: none;
+  width: 0.75em;
+  height: 1.05em;
+  margin: 0 0.05em 0 0.08em;
+  overflow: visible;
+}
+
+.brand-glass {
+  fill: var(--unlit);
+  stroke: var(--line);
+  stroke-width: 1;
+  transition: fill 300ms ease, filter 300ms ease;
+}
+
+.brand-base {
+  fill: var(--chalk);
+}
+
+.brand[data-state="on"] .brand-glass {
+  fill: rgb(var(--light));
+  stroke: none;
+  filter: drop-shadow(0 0 4px rgb(var(--light) / 0.85)) drop-shadow(0 0 12px rgb(var(--light) / 0.45));
+}
+
+/* ─── Liste ───────────────────────────────────────────────────────────────── */
+
+.lamp-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.lamp-row {
+  --light: 0 0 0;
+  --light-alpha: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(
+      ellipse 15rem 2.5rem at 1.75rem 50%,
+      rgb(var(--light) / calc(0.26 * var(--light-alpha) * var(--glow-strength))),
+      transparent
+    );
+  transition: background 300ms ease;
+}
+
+.lamp-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  min-height: 5rem;
+  padding: 0.75rem 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.lamp-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lamp-name {
+  font-weight: 500;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+
+.lamp-status {
+  color: var(--switch-grey);
+  font-size: 0.95rem;
+}
+
+.lamp-row[data-state="offline"] .lamp-name {
+  color: var(--switch-grey);
+}
+
+.empty {
+  color: var(--switch-grey);
+  padding: 1.5rem 0;
+}
+
+/* ─── Ampoule ─────────────────────────────────────────────────────────────── */
+
+.bulb {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--unlit);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: background 300ms ease, box-shadow 300ms ease;
+}
+
+[data-state="on"] .bulb {
+  background: rgb(var(--light));
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.08),
+    0 0 0.75rem rgb(var(--light) / calc(0.7 * var(--light-alpha))),
+    0 0 2.5rem rgb(var(--light) / calc(0.35 * var(--light-alpha) * var(--glow-strength)));
+}
+
+[data-state="offline"] .bulb {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* Dans la liste, l'ampoule est l'interrupteur (comme sur la fiche), le nom ouvre la fiche. */
+.lamp-power {
+  display: grid;
+  place-items: center;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: background 300ms ease, box-shadow 300ms ease, transform 120ms ease;
+}
+
+.lamp-power:active {
+  transform: scale(0.94);
+}
+
+.lamp-power:focus-visible {
+  outline-offset: 4px;
+}
+
+.lamp-power:disabled {
+  cursor: not-allowed;
+}
+
+.lamp-power .bulb-power {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.lamp-power:disabled .bulb-power {
+  opacity: 0.35;
+}
+
+[data-state="on"] > .lamp-power .bulb-power {
+  color: rgb(0 0 0);
+  opacity: 0.22;
+}
+
+.lamp-power:hover:not(:disabled) .bulb-power {
+  opacity: 1;
+}
+
+[data-state="on"] > .lamp-power:hover .bulb-power {
+  opacity: 0.4;
+}
+
+/* ─── Fiche lampe ─────────────────────────────────────────────────────────── */
+
+.view-detail {
+  --light: 0 0 0;
+  --light-alpha: 0;
+  --light-base: 160 160 160;
+  padding-bottom: 4rem;
+}
+
+.stage {
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter) 1.75rem;
+  background:
+    radial-gradient(
+      ellipse 22rem 15rem at 50% 58%,
+      rgb(var(--light) / calc(0.3 * var(--light-alpha) * var(--glow-strength))),
+      transparent 72%
+    );
+  transition: background 300ms ease;
+  text-align: center;
+}
+
+.detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 2.75rem;
+  padding-right: 0.5rem;
+  color: var(--switch-grey);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.back:hover {
+  color: var(--chalk);
+}
+
+.lamp-nav {
+  display: grid;
+  grid-template-columns: 3rem 1fr 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.detail-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.detail-name:focus {
+  outline: none;
+}
+
+.nav-arrow {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--chalk);
+  cursor: pointer;
+}
+
+.nav-arrow:hover {
+  background: var(--plate);
+}
+
+.nav-arrow:disabled {
+  visibility: hidden;
+}
+
+/*
+ * Lampe injoignable : flèche circulaire à la place de l'ampoule. Pendant les essais du hub,
+ * contour en pointillés et flèche qui tourne ; après le dernier, contour plein : c'est un
+ * bouton qui relance les essais.
+ */
+.lamp-retry {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-left: 0.25rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--switch-grey);
+  color: var(--chalk);
+  cursor: pointer;
+  transition: box-shadow 200ms ease, transform 120ms ease;
+}
+
+.lamp-retry[hidden] {
+  display: none;
+}
+
+.lamp-retry:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 1.5px var(--chalk);
+}
+
+.lamp-retry:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.lamp-retry svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lamp-retry.trying {
+  box-shadow: none;
+  outline: 1.5px dashed var(--line);
+  outline-offset: -1.5px;
+  color: var(--switch-grey);
+  cursor: default;
+}
+
+.lamp-retry.trying svg {
+  animation: retry-spin 1.4s linear infinite;
+}
+
+@keyframes retry-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lamp-retry.trying svg {
+    animation: none;
+  }
+}
+
+.lamp-retry-large {
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 2.25rem auto 1.25rem;
+}
+
+.lamp-retry-large svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+/* L'ampoule de la fiche est un bouton : toucher pour allumer ou éteindre. */
+.bulb-large {
+  display: grid;
+  place-items: center;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin: 2.25rem auto 1.25rem;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  transition: background 300ms ease, box-shadow 300ms ease, transform 120ms ease;
+}
+
+.bulb-large:active {
+  transform: scale(0.96);
+}
+
+.bulb-large:focus-visible {
+  outline-offset: 6px;
+}
+
+.bulb-large:disabled {
+  cursor: not-allowed;
+}
+
+.bulb-power {
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--switch-grey);
+  opacity: 0.8;
+  transition: color 300ms ease, opacity 300ms ease;
+}
+
+[data-state="on"] > .bulb-large .bulb-power {
+  color: rgb(0 0 0);
+  opacity: 0.22;
+}
+
+.bulb-large:hover .bulb-power {
+  opacity: 1;
+}
+
+[data-state="on"] > .bulb-large:hover .bulb-power {
+  opacity: 0.4;
+}
+
+[data-state="on"] > .bulb-large {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.08),
+    0 0 1.5rem rgb(var(--light) / calc(0.75 * var(--light-alpha))),
+    0 0 5rem rgb(var(--light) / calc(0.45 * var(--light-alpha) * var(--glow-strength)));
+}
+
+.detail-status {
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--switch-grey);
+}
+
+/* ─── Cololight : affichage en hexagones ──────────────────────────────────── */
+
+/* Dans la liste, la Cololight est un hexagone (et non un rond). Même orientation et mêmes
+ * proportions que sur la fiche (sommet plat, pointes à gauche / droite) : hauteur = 86,6 %
+ * de la largeur, centrée — sinon le clip étire l'hexagone sur toute la hauteur du carré. */
+.lamp-cololight .bulb {
+  border-radius: 0;
+  clip-path: polygon(75% 6.7%, 25% 6.7%, 0 50%, 25% 93.3%, 75% 93.3%, 100% 50%);
+}
+
+.lamp-row.lamp-cololight[data-state="on"] .bulb {
+  box-shadow: none; /* le box-shadow serait coupé par le clip : halo via filtre */
+  filter: drop-shadow(0 0 0.5rem rgb(var(--light) / calc(0.65 * var(--light-alpha))));
+}
+
+/* Sur la fiche, toute la forme de la Cololight, et elle sert d'interrupteur. */
+.cololight-figure {
+  display: block;
+  width: 11rem;
+  max-width: 72vw;
+  margin: 1.75rem auto 1.1rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+
+.cololight-figure:active {
+  transform: scale(0.97);
+}
+
+.cololight-figure:disabled {
+  cursor: not-allowed;
+}
+
+.cololight-figure:focus-visible {
+  outline-offset: 6px;
+}
+
+#cololight-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.is-animated .figure-hex {
+  transition: none;
+}
+
+.figure-hex {
+  stroke: var(--line);
+  stroke-width: 0.6;
+  transition: fill 300ms ease;
+}
+
+#stage[data-state="on"] .cololight-figure {
+  filter: drop-shadow(0 0 0.7rem rgb(var(--light) / calc(0.55 * var(--light-alpha))));
+}
+
+.shape-hint {
+  margin: 0.35rem auto 0;
+  max-width: 22rem;
+  color: var(--switch-grey);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.shape-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.6rem auto 0;
+}
+
+.shape-buttons[hidden] {
+  display: none;
+}
+
+.shape-edit {
+  display: flex;
+  width: fit-content;
+}
+
+/* ─── Éditeur de forme (plein écran) ──────────────────────────────────────── */
+
+.editor {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.editor-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(32rem, 100%);
+  max-height: 92vh;
+  max-height: 92dvh; /* sur téléphone : la hauteur visible, barre d'adresse comprise */
+  background: var(--room);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  /* Trop haut pour l'écran (bande d'images, palette, favoris…) : on fait défiler la feuille,
+     sans faire défiler la page derrière. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Dans une feuille qui défile, les blocs gardent leur taille au lieu d'être écrasés. */
+.editor-sheet > * {
+  flex-shrink: 0;
+}
+
+.editor-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.25rem 0.4rem;
+}
+
+.editor-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.editor-close {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--switch-grey);
+  cursor: pointer;
+}
+
+.editor-close svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.editor-step {
+  margin: 0 1.25rem;
+  min-height: 2.6em;
+  color: var(--switch-grey);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.editor-canvas {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 0.5rem 1rem;
+}
+
+#shape-svg {
+  width: 100%;
+  height: 42vh;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  padding: 0.75rem 1.25rem 1.1rem;
+}
+
+/* Éditeur de dessin : ligne d'outil, puis ligne de fin (Supprimer à gauche). */
+#drawing-actions {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.drawing-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+/* La ligne de fin ne passe jamais à la ligne ; sur petit écran, la confirmation de suppression
+   s'écrit « Confirmer ». */
+.drawing-actions-end {
+  flex-wrap: nowrap;
+}
+
+.drawing-actions-end .button {
+  flex-shrink: 0;
+  padding-inline: 0.95rem;
+}
+
+.drawing-actions-end .drawing-delete {
+  margin-right: auto;
+}
+
+.drawing-delete .label-short {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .drawing-delete .label-long {
+    display: none;
+  }
+
+  .drawing-delete .label-short {
+    display: inline;
+  }
+}
+
+.shape-hex {
+  fill: var(--plate);
+  stroke: var(--line);
+  stroke-width: 0.7;
+}
+
+.shape-hex-origin {
+  stroke: var(--chalk);
+  stroke-width: 1.3;
+}
+
+.shape-removable {
+  cursor: pointer;
+}
+
+.shape-removable:hover {
+  fill: var(--plate-pressed);
+}
+
+.shape-slot {
+  cursor: pointer;
+}
+
+.shape-slot polygon {
+  fill: transparent;
+  stroke: var(--switch-grey);
+  stroke-width: 0.7;
+  stroke-dasharray: 2 2;
+  transition: fill 150ms ease;
+}
+
+.shape-slot:hover polygon {
+  fill: var(--plate);
+}
+
+.shape-slot text {
+  /* color pilote -webkit-text-fill-color, qui l'emporte sur fill au rendu. stroke:none enlève
+   * le contour des icônes (base.css), hérité par le texte SVG et qui bouche les glyphes. */
+  color: var(--switch-grey);
+  fill: var(--switch-grey);
+  stroke: none;
+  font-size: 9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.shape-wire {
+  stroke: var(--switch-grey);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.shape-hex-chained {
+  fill: var(--chalk);
+  stroke: none;
+}
+
+.shape-hex-dim {
+  opacity: 0.45;
+}
+
+.shape-num {
+  /* stroke:none enlève le contour des icônes (base.css) hérité par le texte SVG, qui bouchait
+   * les contre-formes des chiffres. color pilote -webkit-text-fill-color (l'emporte sur fill). */
+  color: var(--room);
+  fill: var(--room);
+  stroke: none;
+  font-size: 8px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.shape-arrow {
+  cursor: pointer;
+}
+
+.shape-arrow-target {
+  fill: transparent;
+  stroke: var(--chalk);
+  stroke-width: 0.8;
+  stroke-dasharray: 2 2;
+  transition: fill 150ms ease;
+}
+
+.shape-arrow:hover .shape-arrow-target {
+  fill: var(--plate);
+}
+
+.shape-arrow-head {
+  fill: none;
+  stroke: var(--chalk);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+/* Outils sous le plan de l'éditeur de forme (gomme). */
+.shape-tools {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.2rem 1.25rem 0;
+}
+
+.tool-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.tool-button svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* L'outil de repérage s'ouvre par-dessus l'éditeur de dessin. */
+#led-editor {
+  z-index: 31;
+}
+
+/* ─── Repérage des LED ───────────────────────────────────────────────────────── */
+
+#led-svg {
+  width: 100%;
+  height: 46vh;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+.led-hex {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
+.led-hex-current {
+  stroke: var(--chalk);
+  stroke-width: 0.8;
+}
+
+.led-hex-done {
+  fill: rgb(60 38 8 / 0.45);
+}
+
+.led-dot {
+  fill: var(--room);
+  stroke: var(--switch-grey);
+  stroke-width: 0.35;
+  cursor: pointer;
+}
+
+.led-dot:hover {
+  stroke: var(--chalk);
+}
+
+.led-dot-found {
+  fill: rgb(200 130 30);
+  stroke: none;
+  cursor: default;
+}
+
+/* ─── Panneau « Effets » de la Cololight ─────────────────────────────────────── */
+
+.effects-section + .effects-section {
+  margin-top: 1.4rem;
+}
+
+.effects-title {
+  margin: 0 0 0.2rem;
+  font-size: 1.05rem;
+}
+
+.effects-sub {
+  margin: 0.8rem 0 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--switch-grey);
+}
+
+/* « Mes créations » : vignette + nom, crayon à droite. */
+.creation {
+  position: relative;
+}
+
+/* Deux grilles l'une sous l'autre (effets de la lampe, puis dessins d'OmniLight) : même
+   écart qu'entre deux tuiles. */
+.effects-grid + .effects-grid {
+  margin-top: 0.5rem;
+}
+
+.creation-tile.native-drawing {
+  padding-right: 0.75rem;
+}
+
+.creation-tile {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 100%;
+  padding-right: 2.4rem;
+}
+
+.creation-figure {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  overflow: visible;
+}
+
+.creation-figure .figure-hex {
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
+.creation-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.creation-text .effect-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.creation-meta {
+  color: var(--switch-grey);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.creation-edit {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--switch-grey);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.creation-edit:hover {
+  color: var(--chalk);
+  background: var(--plate-pressed);
+}
+
+.creation-edit svg,
+.creation-new svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.creation-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  height: 100%;
+  min-height: 3.4rem;
+  border-style: dashed;
+  color: var(--switch-grey);
+}
+
+/* Nom de la création, dans l'en-tête de l'éditeur. */
+.drawing-name {
+  flex: 1;
+  min-width: 0;
+  margin-right: 0.6rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--chalk);
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.drawing-name:hover,
+.drawing-name:focus {
+  border-color: var(--line);
+  outline: none;
+}
+
+.effects-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.creations-grid {
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+}
+
+.effect-tile {
+  width: 100%;
+  padding: 0.7rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.7rem;
+  background: var(--plate);
+  color: var(--chalk);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease;
+}
+
+.effect-tile:hover {
+  background: var(--plate-pressed);
+}
+
+.effect-tile[aria-pressed="true"] {
+  border-color: rgb(var(--light));
+  box-shadow: inset 0 0 0 1px rgb(var(--light) / 0.6);
+}
+
+.effect-tile:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ─── Éditeur de dessin ──────────────────────────────────────────────────────── */
+
+#drawing-svg {
+  width: 100%;
+  height: 36vh;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+.draw-hex {
+  stroke: var(--room);
+  stroke-width: 0.5;
+  cursor: pointer;
+}
+
+.draw-hex-outline {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 0.5;
+}
+
+.draw-led {
+  stroke: rgb(0 0 0 / 0.35);
+  stroke-width: 0.3;
+  cursor: pointer;
+}
+
+/* Bande d'images (dessin animé) */
+.film {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.2rem 1.25rem 0.3rem;
+}
+
+.film-strip {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding: 0.15rem 0.1rem 0.35rem;
+  scrollbar-width: thin;
+}
+
+.film-thumb {
+  position: relative;
+  flex: none;
+  width: 3.4rem;
+  height: 3.4rem;
+  padding: 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--room);
+  cursor: pointer;
+}
+
+.film-thumb svg {
+  width: 100%;
+  height: 100%;
+}
+
+.film-thumb[aria-pressed="true"] {
+  border-color: var(--chalk);
+  box-shadow: 0 0 0 1px var(--chalk);
+}
+
+.film-num {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.1rem;
+  color: var(--switch-grey);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.film-buttons {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.film-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  min-width: 2.6rem;
+  padding-inline: 0.6rem;
+}
+
+.film-button:first-child {
+  margin-right: auto;
+}
+
+.film-button svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.film-speed {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+}
+
+.film-speed[hidden] {
+  display: none;
+}
+
+.film-speed-text {
+  color: var(--switch-grey);
+}
+
+.film-speed-note {
+  grid-column: 1 / -1;
+  margin: 0.2rem 0 0;
+  color: var(--switch-grey);
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+
+.film-speed-note[hidden] {
+  display: none;
+}
+
+.film-speed output {
+  margin-left: 0.3rem;
+  color: var(--chalk);
+  font-variant-numeric: tabular-nums;
+}
+
+.drawing-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.4rem 1.25rem 0.2rem;
+}
+
+.paint-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.paint-preview {
+  flex: none;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.5rem;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), inset 0 0 0 2px rgb(0 0 0 / 0.2);
+}
+
+.paint-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.paint-swatches .palette-dot,
+.paint-favorites .palette-dot {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* Éteindre la LED : pastille barrée. */
+.paint-off .palette-dot {
+  background:
+    linear-gradient(45deg, transparent 44%, #c0392b 44%, #c0392b 56%, transparent 56%),
+    var(--plate);
+}
+
+.paint-off[aria-pressed="true"] .palette-dot {
+  box-shadow: 0 0 0 2px var(--plate), 0 0 0 3px var(--chalk);
+}
+
+.paint-favorites {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.paint-favorites[hidden] {
+  display: none;
+}
+
+.paint-favorites-title {
+  flex: none;
+  width: 2.1rem;
+  color: var(--switch-grey);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.paint-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.paint-sliders .control {
+  margin-bottom: 0;
+  row-gap: 0.4rem;
+}
+
+/* Repérage des LED, sous l'interrupteur, en maille fine. */
+.led-find-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+#led-find {
+  flex: none;
+  white-space: nowrap;
+}
+
+.led-find-hint {
+  margin-right: auto;
+  color: var(--switch-grey);
+  font-size: 0.85rem;
+}
+
+.led-find-row[hidden] {
+  display: none;
+}
+
+/* Interrupteur « Maille » : Large à gauche, Fine à droite (le basculeur de l'app). */
+.mesh-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.mesh-title {
+  margin-right: auto;
+  color: var(--switch-grey);
+  font-size: 0.9rem;
+}
+
+.mesh-label {
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  background: none;
+  color: var(--switch-grey);
+  font: inherit;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.mesh-label[aria-pressed="true"] {
+  color: var(--chalk);
+  font-weight: 600;
+}
+
+.mesh-label:disabled {
+  cursor: not-allowed;
+}
+
+.mesh-rocker {
+  width: 3.25rem;
+  height: 2rem;
+}
+
+.drawing-warn {
+  color: var(--chalk);
+}
+
+/* Changement de lampe : le nom et l'ampoule glissent depuis le côté choisi. */
+@keyframes from-right {
+  from { opacity: 0.3; transform: translateX(1.5rem); }
+}
+@keyframes from-left {
+  from { opacity: 0.3; transform: translateX(-1.5rem); }
+}
+
+.stage[data-enter="next"] :is(.detail-name, .bulb-large, .cololight-figure) {
+  animation: from-right 220ms ease-out;
+}
+
+.stage[data-enter="prev"] :is(.detail-name, .bulb-large, .cololight-figure) {
+  animation: from-left 220ms ease-out;
+}
+
+/* ─── Réglages ────────────────────────────────────────────────────────────── */
+
+.controls {
+  margin-top: 0.5rem;
+}
+
+.controls[aria-disabled="true"] {
+  opacity: 0.45;
+}
+
+.mode-switch {
+  margin: 0 0 2rem;
+}
+
+.mode-hint {
+  margin: -1rem 0 2rem;
+  color: var(--switch-grey);
+}
+
+/* ─── Lien « Programmes » sur la liste ────────────────────────────────────── */
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 4.5rem;
+  margin-top: 2rem;
+  padding: 0.75rem 0.25rem;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+
+.nav-row-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-row-title {
+  font-weight: 500;
+  font-size: 1.2rem;
+}
+
+.nav-row-summary {
+  color: var(--switch-grey);
+  font-size: 0.95rem;
+}
+
+.nav-row svg {
+  color: var(--switch-grey);
+}
